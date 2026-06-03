@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Employee {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  name       String
+  hourlyRate Float    @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  sessions   AttendanceSession[]
+}
+
+model AttendanceSession {
+  id         Int       @id @default(autoincrement())
+  employeeId Int
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  checkIn    DateTime
+  checkOut   DateTime?
+  status     String    @default("working")
+  breaks     Break[]
+  createdAt  DateTime  @default(now())
+
+  @@index([employeeId, checkIn])
+}
+
+model Break {
+  id        Int               @id @default(autoincrement())
+  sessionId Int
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  startTime DateTime
+  endTime   DateTime?
+}
+
+model SystemSetting {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+}
